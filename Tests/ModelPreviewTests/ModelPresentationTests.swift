@@ -10,6 +10,7 @@
 //
 
 import AppKit
+import Metal
 import SceneKit
 import XCTest
 @testable import ModelPreview
@@ -37,6 +38,36 @@ final class ModelPresentationTests: XCTestCase {
                     }
                 }
             }
+        }
+    }
+
+    /// Zoomed right in or far out, the model is still drawn: the camera's near and far planes follow the
+    /// camera, so neither slices the model open nor leaves it beyond the far plane.
+    func testTheModelIsDrawnWholeWhenTheCameraZoomsInOrOut() throws {
+        let fixtures = try ModelFixtures(self)
+        let model = try ModelLoader.load(contentsOf: fixtures.box("box.usda"))
+        let scene = model.scene
+        StudioLighting.apply(to: scene)
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        scene.background.contents = CGColor(gray: 0, alpha: 0)
+        let (_, radius) = scene.rootNode.boundingSphere
+        // Closer than the near plane a camera framed from afar would keep, and further than its far plane.
+        for distanceInRadii in [1.6, 12] as [Float] {
+            let (camera, target) = ModelFraming.camera(for: scene, aspect: 1)
+            scene.rootNode.addChildNode(camera)
+            defer { camera.removeFromParentNode() }
+            let direction = simd_normalize(camera.simdWorldPosition - target)
+            camera.simdPosition = target + direction * Float(radius) * distanceInRadii  // what a scroll-wheel zoom does
+            let renderer = SCNRenderer(device: device, options: nil)
+            renderer.scene = scene
+            renderer.pointOfView = camera
+            renderer.autoenablesDefaultLighting = false
+            let image = try XCTUnwrap(
+                renderer.snapshot(atTime: 0, with: CGSize(width: 64, height: 64), antialiasingMode: .none)
+                    .cgImage(forProposedRect: nil, context: nil, hints: nil))
+            let rep = NSBitmapImageRep(cgImage: image)
+            XCTAssertGreaterThan(
+                rep.colorAt(x: 32, y: 32)?.alphaComponent ?? 0, 0.9, "the model is drawn at \(distanceInRadii) radii from its centre")
         }
     }
 

@@ -30,8 +30,9 @@ public enum ModelFraming {
         let distance = radius / sin(min(vertical, horizontal) / 2) * 1.08
         let camera = SCNCamera()
         camera.fieldOfView = fieldOfView
-        camera.zNear = Double(max(distance - radius * 2, distance * 0.001))
-        camera.zFar = Double(distance + radius * 4)
+        // The near and far planes follow the camera: set once from where it opens, a zoom in sliced the model
+        // open on the near plane and a zoom out left it beyond the far one.
+        camera.automaticallyAdjustsZRange = true
         let node = SCNNode()
         node.name = "Framing camera"
         node.camera = camera
