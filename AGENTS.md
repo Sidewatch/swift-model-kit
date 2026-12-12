@@ -45,7 +45,7 @@ stands Y up, measured, thumbnailed and shown in an interactive view.
 ## ModelPreview — `Sources/ModelPreview`
 
 ### Module map
-- `Enums/` — ModelFormat
+- `Enums/` — ModelFormat, ModelViewMode (shaded, shaded with its edges, edges alone, inside its box)
 - `Models/` — ModelFacts, LoadedModel, GLTFKeyframes
 - `Errors/` — ModelError
 - `Extensions/` — ModelFormat+Properties, ModelFacts+Measure (triangles of lists, strips and polygons;
@@ -54,7 +54,8 @@ stands Y up, measured, thumbnailed and shown in an interactive view.
   GLTFSceneBuilder (+Geometry, +Materials, +Animations)
 - `Support/` — ModelFraming (one camera placement for the view and the thumbnail), StudioLighting (a sky
   environment and a key light, applied once), GLTFSurfaceShader (base colour, alpha mode and emissive factor in
-  SceneKit's surface stage), GLTFKeyframeSampling (glTF's animation timing as Core Animation key frames)
+  SceneKit's surface stage), GLTFKeyframeSampling (glTF's animation timing as Core Animation key frames), ModelBoundsOutline
+  (the twelve edges of the box that holds a model, as an unlit line node named so the view can take it away)
 - `Rendering/` — ModelThumbnailer
 - `Views/` — ModelSceneView
 

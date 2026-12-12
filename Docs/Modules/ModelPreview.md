@@ -23,4 +23,7 @@ view.show(model)
   a little above and to the right, the whole model in the narrower field of view; a soft sky to light and
   reflect, and a key light when the file brings none.
 - **The view:** drag to turn (a turntable that never rolls), scroll or pinch to zoom, pan, double-click to
-  frame the model again for the view's shape; `showsWireframe`; `clear()` lets the model go.
+  frame the model again for the view's shape; `viewMode` (`ModelViewMode`): shaded, shaded with every triangle's
+  edges over it (SceneKit's wireframe), the edges alone (every material drawn as lines), or shaded inside the box that
+  holds the whole model (`ModelBoundsOutline`, an unlit line node in `outlineColor`, removed with its mode); a model
+  shown later is drawn in the mode already chosen; `clear()` lets the model go.

@@ -23,9 +23,13 @@ public final class ModelSceneView: SCNView {
     /// Framing waits for a size: a view shown before it is laid out frames on its first layout.
     private var needsFraming = false
 
-    /// Draws every triangle's edges over the shaded model.
-    public var showsWireframe = false {
-        didSet { debugOptions = showsWireframe ? debugOptions.union(.showWireframe) : debugOptions.subtracting(.showWireframe) }
+    /// How the model is drawn: shaded, with its edges over it, its edges alone, or with the box that holds it.
+    public var viewMode: ModelViewMode = .shaded {
+        didSet { if viewMode != oldValue { applyViewMode() } }
+    }
+    /// The colour the bounding box is drawn in; the host sets its own accent.
+    public var outlineColor: NSColor = .systemOrange {
+        didSet { if viewMode == .boundingBox { applyViewMode() } }
     }
 
     public override init(frame: NSRect, options: [String: Any]? = nil) {
@@ -54,6 +58,7 @@ public final class ModelSceneView: SCNView {
         scene = model.scene
         isPlaying = true
         loops = true
+        applyViewMode()
         needsFraming = true
         if bounds.width > 0, bounds.height > 0 { frameModel(animated: false) }
     }
@@ -71,6 +76,22 @@ public final class ModelSceneView: SCNView {
         pointOfView = camera
         defaultCameraController.target = SCNVector3(target.x, target.y, target.z)
         SCNTransaction.commit()
+    }
+
+    /// Draws the model as ``viewMode`` says: the edges over it through SceneKit's own wireframe, the edges alone by
+    /// drawing every material as lines, and the box as an unlit outline node added to the scene (and removed again).
+    private func applyViewMode() {
+        let overlay = viewMode == .shadedWireframe
+        debugOptions = overlay ? debugOptions.union(.showWireframe) : debugOptions.subtracting(.showWireframe)
+        guard let root = scene?.rootNode else { return }
+        root.childNodes { node, _ in node.name == ModelBoundsOutline.nodeName }.forEach { $0.removeFromParentNode() }
+        let fill: SCNFillMode = viewMode == .wireframe ? .lines : .fill
+        for node in root.descendants {
+            for material in node.geometry?.materials ?? [] { material.fillMode = fill }
+        }
+        if viewMode == .boundingBox, let outline = ModelBoundsOutline.node(for: root, color: outlineColor) {
+            root.addChildNode(outline)
+        }
     }
 
     /// Stops drawing and lets the model go.

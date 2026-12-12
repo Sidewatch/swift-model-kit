@@ -54,7 +54,8 @@ let thumbnail = ModelThumbnailer.image(of: model, size: CGSize(width: 256, heigh
 let view = ModelSceneView(frame: bounds)               // on the main thread
 view.backgroundColor = .windowBackgroundColor
 view.show(model)
-view.showsWireframe = true
+view.viewMode = .wireframe                             // .shaded, .shadedWireframe, .wireframe, .boundingBox
+view.outlineColor = .controlAccentColor                // the bounding box's colour
 ```
 
 ```swift

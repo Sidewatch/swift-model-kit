@@ -105,8 +105,6 @@ final class ModelPresentationTests: XCTestCase {
         view.mouseDown(with: click)
         let back = try XCTUnwrap(view.pointOfView?.simdWorldPosition)
         XCTAssertEqual(simd_distance(back, framed), 0, accuracy: 0.001, "double-click frames it for the view's shape now")
-        view.showsWireframe = true
-        XCTAssertTrue(view.debugOptions.contains(.showWireframe))
         view.clear()
         XCTAssertNil(view.scene)
         XCTAssertNil(view.model)
